@@ -11,9 +11,11 @@ type DividendFields = Pick<
   | 'payoutRatio'
   | 'dividendGrowthStreak'
   | 'dividendHistory'
+  | 'dividendEvents'
   | 'dividendCAGR5Y'
   | 'dividendCAGR10Y'
   | 'estimatedDividendGrowth5Y'
+  | 'dividendDataYears'
   | 'fcfCoverage5Y'
   | 'fcfCoverage10Y'
   | 'fcfCAGR5Y'
@@ -89,9 +91,12 @@ export function computeDividendData(raw: RawYahooData): DividendFields {
     payoutRatio,
     dividendGrowthStreak,
     dividendHistory: annualDividends.slice(-10).map((d) => ({ date: d.year, amount: d.amount })),
+    dividendEvents: MarketTools.dividendEvents(raw.chart),
+
     dividendCAGR5Y,
     dividendCAGR10Y,
     estimatedDividendGrowth5Y: dividendCAGR5Y,
+    dividendDataYears: periods.length,
 
     fcfCoverage5Y,
     fcfCoverage10Y,

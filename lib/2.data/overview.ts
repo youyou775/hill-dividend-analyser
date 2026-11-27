@@ -11,6 +11,9 @@ type OverviewFields = Pick<
   | 'sector'
   | 'industry'
   | 'description'
+  | 'marketCap'
+  | 'country'
+  | 'exchange'
   | 'currentPrice'
   | 'price52wHigh'
   | 'price52wLow'
@@ -79,5 +82,10 @@ export function computeOverviewData(raw: RawYahooData): OverviewFields {
       url: n.link,
     })),
     stockSplits: [], // not sourced yet — see ROADMAP.md
+
+    // New fields
+    marketCap: price.marketCap ?? detail.marketCap ?? 0,
+    country: profile.country ?? 'Unknown',
+    exchange: price.exchange ?? price.fullExchangeName ?? price.exchangeName ?? 'Unknown',
   };
 }

@@ -14,8 +14,8 @@ export default function DividendGrowthSection({ data }: { data: StockData }) {
 
   return (
     <Card title="Dividend growth" bodyClassName="flex flex-col">
-      <div className="grid min-h-0 flex-1 grid-cols-2 gap-3">
-        <div className="flex min-h-0 flex-col">
+      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="flex h-[220px] flex-col md:h-auto md:min-h-0">
           <p className="mb-1 shrink-0 text-[12px] text-neutral-500">Dividends paid vs. FCF ($B)</p>
           <div className="min-h-0 flex-1">
             <ResponsiveContainer width="100%" height="100%">
@@ -30,7 +30,7 @@ export default function DividendGrowthSection({ data }: { data: StockData }) {
             </ResponsiveContainer>
           </div>
         </div>
-        <div className="flex min-h-0 flex-col">
+        <div className="flex h-[220px] flex-col md:h-auto md:min-h-0">
           <p className="mb-1 shrink-0 text-[12px] text-neutral-500">Annual dividend per share ($)</p>
           <div className="min-h-0 flex-1">
             <ResponsiveContainer width="100%" height="100%">
@@ -45,7 +45,7 @@ export default function DividendGrowthSection({ data }: { data: StockData }) {
           </div>
         </div>
       </div>
-      <div className="mt-3 grid shrink-0 grid-cols-2 gap-3 border-t border-[#e8e8e8] pt-2 text-[13px] dark:border-neutral-700">
+      <div className="mt-3 grid shrink-0 grid-cols-1 gap-3 border-t border-[#e8e8e8] pt-2 text-[13px] md:grid-cols-2 dark:border-neutral-700">
         <div>
           <p className="mb-1 font-semibold">Dividend CAGR</p>
           <ScoredRow label="5 year" value={formatPercent(data.dividendCAGR5Y)} hint={`>${t.dividendGrowthBenchmark}%`} ok={data.dividendCAGR5Y >= t.dividendGrowthBenchmark} />
@@ -56,6 +56,7 @@ export default function DividendGrowthSection({ data }: { data: StockData }) {
           <p className="mb-1 font-semibold">Free cash flow coverage</p>
           <ScoredRow label="5 year" value={formatMultiple(data.fcfCoverage5Y)} hint={`>${t.minFcfCoverage}x`} ok={data.fcfCoverage5Y >= t.minFcfCoverage} />
           <ScoredRow label="10 year" value={formatMultiple(data.fcfCoverage10Y)} hint={`>${t.minFcfCoverage}x`} ok={data.fcfCoverage10Y >= t.minFcfCoverage} />
+          <p className="mt-1 text-[11px] text-neutral-400">FCF metrics based on {data.dividendDataYears} fiscal years of data</p>
         </div>
       </div>
     </Card>

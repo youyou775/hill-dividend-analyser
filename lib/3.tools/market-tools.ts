@@ -31,4 +31,16 @@ export class MarketTools {
     }
     return [...totals.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([year, amount]) => ({ year, amount }));
   }
+
+  /** Individual dividend payment events, oldest first. */
+  static dividendEvents(chart: any): { date: string; amount: number }[] {
+    const events = (chart?.events?.dividends ?? []) as { amount: number; date: Date | number }[];
+    return Object.values(events)
+      .map((event) => {
+        const date = event.date instanceof Date ? event.date : new Date(Number(event.date) * 1000);
+        return { date: date.toISOString().slice(0, 10), amount: event.amount ?? 0 };
+      })
+      .filter((event) => event.amount > 0 && !Number.isNaN(new Date(event.date).getTime()))
+      .sort((a, b) => a.date.localeCompare(b.date));
+  }
 }

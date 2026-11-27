@@ -118,6 +118,9 @@ export function buildMockStock(symbol: string): StockData {
     sector: 'Technology',
     industry: 'Consumer Electronics',
     description: 'Illustrative sample company — not real market data.',
+    marketCap: 2_500_000_000_000,
+    country: 'United States',
+    exchange: 'NASDAQ',
 
     currentPrice,
     price52wHigh: 279.86,
@@ -131,9 +134,12 @@ export function buildMockStock(symbol: string): StockData {
     payoutRatio: 13,
     dividendGrowthStreak: 10,
     dividendHistory: annualDividends.slice(-10).map((d) => ({ date: d.year, amount: d.amount })),
+    dividendEvents: [],
+
     dividendCAGR5Y,
     dividendCAGR10Y,
     estimatedDividendGrowth5Y: dividendCAGR5Y,
+    dividendDataYears: periods.length,
 
     fcfCoverage5Y,
     fcfCoverage10Y,

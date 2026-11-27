@@ -17,9 +17,9 @@ export default function SensitivityTab({ data }: { data: StockData }) {
   ];
   const horizons = [1, 3, 5];
   return (
-    <div className="grid h-full grid-cols-1 gap-2 md:gap-3 lg:grid-cols-12">
+    <div className="grid h-auto grid-cols-1 gap-2 md:gap-3 lg:h-full lg:grid-cols-12">
       <div className="flex min-h-0 flex-col gap-2 md:gap-3 lg:col-span-4">
-        <div className="min-h-0 flex-1">
+        <div className="h-[220px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1">
           <Card>
             <div className="mb-2 flex items-center justify-between">
               <h2 className="text-[15px] font-semibold">PE: current vs. average</h2>
@@ -51,7 +51,7 @@ export default function SensitivityTab({ data }: { data: StockData }) {
             </div>
           </Card>
         </div>
-        <div className="min-h-0 flex-[1.4]">
+        <div className="h-[300px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-[1.4]">
           <Card title="Price sensitivity grid" bodyClassName="flex flex-col">
             <p className="mb-1 shrink-0 text-[12px] text-neutral-500">Projected price = PE scenario × projected EPS</p>
             <div className="min-h-0 flex-1 overflow-auto">
@@ -85,7 +85,7 @@ export default function SensitivityTab({ data }: { data: StockData }) {
           </Card>
         </div>
       </div>
-      <div className="min-h-0 lg:col-span-8">
+      <div className="h-[520px] min-h-0 shrink-0 lg:h-full lg:col-span-8">
         <Card title="10-year history: EPS, PE, price & returns" bodyClassName="flex flex-col">
           <div className="min-h-0 flex-1 overflow-auto">
             <table className="w-full text-[13px]">

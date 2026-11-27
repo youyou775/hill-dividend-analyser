@@ -5,6 +5,8 @@
 html,
 body {
   height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
@@ -24,4 +26,39 @@ body {
 
 .dark ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.15);
+}
+
+@media (max-width: 767px) {
+  /* Mobile shells scroll vertically; desktop shells keep their fixed-height card layout. */
+  div.h-full.min-w-0.overflow-hidden {
+    height: auto !important;
+    min-height: 100%;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
+  }
+
+  div.flex.h-full.min-h-0.flex-col {
+    height: auto !important;
+  }
+
+  /* Charts never determine page height in phone mode. */
+  .recharts-responsive-container {
+    height: 220px !important;
+    min-height: 220px !important;
+  }
+
+  /* Tables remain contained and horizontally scrollable inside cards. */
+  div.overflow-auto,
+  div.overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Import card should flow naturally on small screens. */
+  div.h-full.max-w-5xl {
+    height: auto !important;
+  }
+  div.h-full.max-w-5xl > div {
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
 }

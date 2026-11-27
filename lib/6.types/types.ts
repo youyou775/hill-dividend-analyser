@@ -76,6 +76,9 @@ export interface StockData {
   sector: string;
   industry: string;
   description: string;
+  marketCap: number;
+  country: string;
+  exchange: string;
 
   currentPrice: number;
   price52wHigh: number;
@@ -89,9 +92,11 @@ export interface StockData {
   payoutRatio: number;
   dividendGrowthStreak: number;
   dividendHistory: DividendPoint[];
+  dividendEvents: DividendEventPoint[];
   dividendCAGR5Y: number;
   dividendCAGR10Y: number;
   estimatedDividendGrowth5Y: number;
+  dividendDataYears: number;
 
   ttmPE: number;
   avgPE5Y: number;
@@ -177,4 +182,9 @@ export interface FiscalPeriod {
   dividendsPaid: number;
   buybacks: number;
   dilutedEPS: number;
+}
+
+export interface DividendEventPoint {
+  date: string;
+  amount: number;
 }

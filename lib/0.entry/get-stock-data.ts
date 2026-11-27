@@ -1,5 +1,5 @@
 import type { StockData } from '../6.types/types';
-import { fetchRawStockData } from '../1.api/yahoo-api';
+import { fetchRawStockData } from '../1.api/edgar-api';
 import { buildMockStock } from '../7.mock/mock-data';
 import { computeOverviewData } from '../2.data/overview';
 import { computeDividendData } from '../2.data/dividend';

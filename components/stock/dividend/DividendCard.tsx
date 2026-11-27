@@ -39,6 +39,7 @@ export default function DividendCard({ data }: { data: StockData }) {
           hint={`vs ${t.fcfGrowthBenchmark}% benchmark`}
           ok={data.fcfCAGR10Y >= t.fcfGrowthBenchmark}
         />
+        <p className="mt-1 text-[11px] text-neutral-400">FCF metrics based on {data.dividendDataYears} fiscal years of data</p>
       </div>
     </Card>
   );

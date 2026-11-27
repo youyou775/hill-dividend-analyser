@@ -44,6 +44,10 @@ pieces fit together.
       and every `text-[Npx]` utility bumped proportionally) now that the
       sidebar + routed-pages layout has more room per page than the old
       single-screen-everything design.
+- [x] Import Portfolio (`/portfolio/import`) — robust Schwab CSV upload
+      with drag-and-drop/file picker, real holdings parser, review table,
+      and localStorage persistence. Verified against the 2026-11-15
+      Schwab export: 50 holdings parsed successfully.
 
 ## Next up, in a sensible order
 
@@ -51,78 +55,34 @@ Each of these is independent enough to be its own session. The order below
 is a suggestion (import unlocks the portfolio pages; the screener is the
 most self-contained) — feel free to reorder.
 
-### 1. Import Portfolio (`/portfolio/import`)
-Unlocks everything else portfolio-level, so probably first.
-- [ ] Decide the internal `Holding` shape: at minimum `{ symbol, shares,
-      costBasis, account }`.
-- [ ] Build a Schwab CSV parser first (their positions export has a
-      known, fixed column layout — get a sample export to confirm the
-      exact headers before writing the parser).
-- [ ] Add a generic CSV/XLS fallback with a manual column-mapping step, for
-      brokerages beyond Schwab.
-- [ ] Decide where the parsed portfolio lives (see "Open question:
-      portfolio-level state" in `ARCHITECTURE.md`) and build the provider.
-- [ ] Build the upload UI (drag-and-drop or file picker) + a review/confirm
-      table before committing the import.
+### 1. Portfolio Diversification (`/portfolio/diversification`) — built
+- [x] Read holdings from the shared portfolio import context.
+- [x] Merge duplicate symbols across accounts and calculate market-value allocation.
+- [x] Fetch each holding through the existing stock API with bounded concurrency.
+- [x] Show sector, industry, market-cap tier, and geographic allocation cards.
+- [x] Flag portfolio and holding concentration risk.
+- [x] Provide a scrollable holdings table with live/historical stock metadata.
 
-### 2. Portfolio Diversification (`/portfolio/diversification`)
-Depends on: Import Portfolio (or manual holding entry as a stopgap).
-- [ ] For each holding, call the existing `getStockData()` pipeline to get
-      sector/industry (already on `StockData.sector` / `.industry`).
-- [ ] Group by sector and compute allocation % (shares × currentPrice,
-      summed per sector, over portfolio total).
-- [ ] Market-cap tiering — `StockData` doesn't currently carry market cap;
-      add it (Yahoo's `price.marketCap` or `summaryDetail.marketCap` via
-      `quoteSummary`, following the pattern already in `lib/yahoo-api.ts`).
-- [ ] Geography — likely from `price.exchange` / `assetProfile.country` if
-      Yahoo exposes it for the ticker; confirm via the `[yahoo-api] raw
-      sample` logging pattern already established.
-- [ ] Concentration-risk flagging (e.g. >25% in one sector/holding) — pure
-      function, can be unit-tested like `lib/screening.ts`.
-
-### 3. Purification (`/portfolio/purification`)
+### 2. Purification (`/portfolio/purification`) — built
 Depends on: Import Portfolio. Builds directly on existing screening work.
-- [ ] Per holding: `purification amount = shares × dividend per share ×
-      haramEarningsRatio` (both already on `StockData`).
-- [ ] Aggregate across the portfolio, probably grouped by tax year (needs
-      dividend *payment dates*, not just annual totals — check whether
-      `lib/yahoo-api.ts`'s dividend-events data, currently collapsed into
-      annual totals, needs to be exposed with dates for this).
-- [ ] Track paid-vs-outstanding purification amounts — this needs
-      persistence (see `ARCHITECTURE.md`'s open question), so probably
-      comes after that's decided.
-- [ ] UI must carry a visible disclaimer that this is an approximation, not
-      a religious ruling — consistent with the disclaimer footer already on
-      every stock-analysis page.
+- [x] Per holding: `purification amount = shares × dividend per share × haramEarningsRatio`.
+- [x] Aggregate across the portfolio and expose dated dividend payment events.
+- [x] Persist paid-vs-outstanding amounts in localStorage by tax year.
+- [x] Display a visible approximation and Shariah-advisor disclaimer.
 
-### 4. Portfolio Income & Growth (`/portfolio/income`)
+### 3. Portfolio Income & Growth (`/portfolio/income`) — built
 Depends on: Import Portfolio.
-- [ ] Aggregate current annual income: `sum(shares × annualDividend)`
-      across holdings.
-- [ ] Portfolio-level income CAGR — reuse `cagr()` from `lib/utils.ts`.
-      Needs *historical* portfolio composition (what was held when) to be
-      accurate; a simpler v1 could just apply each holding's own
-      `dividendCAGR5Y`/`estimatedDividendGrowth5Y` forward from today's
-      position sizes instead of reconstructing history.
-- [ ] Income calendar (which months pay) — needs per-holding dividend
-      *dates*, same data-availability question as Purification above.
-- [ ] "What's dragging down growth" — sort holdings by their own
-      `dividendCAGR5Y`/`dividendStatus`, both already computed per-stock.
+- [x] Aggregate current annual income: `sum(shares × annualDividend)` across holdings.
+- [x] Project portfolio income over five years using each holding's dividend CAGR.
+- [x] Build an income calendar from dated dividend payment events.
+- [x] Rank holdings dragging down growth by dividend CAGR and dividend status.
 
-### 5. Top 10 Discounted Stocks (`/screener`)
-Different dependency: needs a *ticker universe* to screen, not an imported
-portfolio.
-- [ ] Decide the universe: a hardcoded curated list of halal-compliant
-      large caps is the fastest path; a broader index screen is more
-      complete but means many more API calls per run.
-- [ ] Batch `getStockData()` calls across the universe — mind Yahoo rate
-      limiting; likely needs sequencing/throttling, not
-      `Promise.all` on the whole list at once.
-- [ ] Rank by `(estimatedFairValue - currentPrice) / currentPrice`, filter
-      out `isHalalCompliant === false` and `dividendStatus === 'poor'`.
-- [ ] Cache results (this is expensive to compute on every page load) —
-      needs a decision on where (in-memory with a TTL is a reasonable v1;
-      no persistence layer required unlike the portfolio pages).
+### 4. Top 10 Discounted Stocks (`/screener`) — built
+Different dependency: needs a *ticker universe* to screen, not an imported portfolio.
+- [x] Use a hardcoded curated list of US large-cap candidates.
+- [x] Fetch the universe in throttled batches of four with a short delay.
+- [x] Rank positive fair-value discounts and filter non-halal and poor-dividend candidates.
+- [x] Cache the Top 10 result in memory for 15 minutes and support forced refresh.
 
 ## Longer-term / not yet scoped
 

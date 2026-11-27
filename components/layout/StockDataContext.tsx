@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from 'react';
+import { useSearchParams } from 'next/navigation';
 import type { StockData } from '@/lib/6.types/types';
 
 interface StockDataContextValue {
@@ -26,6 +27,7 @@ export function StockDataProvider({ children }: { children: ReactNode }) {
   const [isSample, setIsSample] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const searchParams = useSearchParams();
 
   const loadStock = useCallback(async (sym: string) => {
     setLoading(true);
@@ -45,8 +47,9 @@ export function StockDataProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    loadStock('AAPL');
-  }, [loadStock]);
+    const sym = searchParams.get('symbol') || 'AAPL';
+    loadStock(sym);
+  }, [loadStock, searchParams]);
 
   return (
     <StockDataContext.Provider value={{ symbol, data, isSample, loading, error, loadStock }}>

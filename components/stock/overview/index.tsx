@@ -26,20 +26,20 @@ export default function OverviewTab({ data }: { data: StockData }) {
   const financialsStatus = consensusStatus(data.analystConsensus);
 
   return (
-    <div className="grid h-full grid-cols-1 gap-2 md:gap-3 lg:grid-cols-12">
+    <div className="grid h-auto grid-cols-1 gap-2 md:gap-3 lg:h-full lg:grid-cols-12">
       <div className="flex min-h-0 flex-col gap-2 md:gap-3 lg:col-span-3">
-        <div className="min-h-0 flex-1">
+        <div className="h-[260px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1">
           <HalalCard data={data} />
         </div>
-        <div className="min-h-0 flex-[1.3]">
+        <div className="h-[260px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-[1.3]">
           <MetricGrid data={data} />
         </div>
       </div>
       <div className="flex min-h-0 flex-col gap-2 md:gap-3 lg:col-span-5">
-        <div className="min-h-0 flex-1">
+        <div className="h-[280px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1">
           <PriceChart data={data} />
         </div>
-        <div className="min-h-0 flex-1">
+        <div className="h-[260px] shrink-0 lg:h-auto lg:min-h-0 lg:flex-1">
           <RecentNews data={data} />
         </div>
       </div>

@@ -19,7 +19,7 @@ export default function ProfitabilityTab({ data }: { data: StockData }) {
   }));
 
   return (
-    <div className="grid h-full grid-cols-1 gap-2 md:gap-3 lg:grid-cols-12">
+    <div className="grid h-auto grid-cols-1 gap-2 md:gap-3 lg:h-full lg:grid-cols-12">
       <div className="flex min-h-0 flex-col gap-2 md:gap-3 lg:col-span-3">
         <div className="min-h-0 flex-1">
           <div className="grid h-full grid-cols-2 gap-2">
@@ -68,7 +68,7 @@ export default function ProfitabilityTab({ data }: { data: StockData }) {
           </Card>
         </div>
       </div>
-      <div className="min-h-0 lg:col-span-9">
+      <div className="h-[520px] min-h-0 shrink-0 lg:h-full lg:col-span-9">
         <Card title="Revenue vs. cost of revenue (10yr)" bodyClassName="flex flex-col">
           <div className="min-h-0 flex-[1.4]">
             <ResponsiveContainer width="100%" height="100%">

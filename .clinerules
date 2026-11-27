@@ -11,7 +11,8 @@
 ```
 lib/
 ├── 0.entry/          get-stock-data.ts      — entry point, called first by API route
-├── 1.api/            yahoo-api.ts           — fetches raw Yahoo data (1st real call)
+├── 1.api/            edgar-api.ts           — active SEC/Yahoo hybrid raw-data provider
+│   └── yahoo-api.ts                         — retained Yahoo-only reference implementation
 ├── 2.data/           dividend.ts            — page converters (called by entry)
 │   ├── financials.ts
 │   ├── overview.ts
@@ -28,21 +29,24 @@ lib/
 ## Data flow (call order)
 API route (`app/api/stock/[symbol]/route.ts`)
 → `0.entry/get-stock-data.ts` (`getStockData`)
-→ `1.api/yahoo-api.ts` (`fetchRawStockData`)
+→ `1.api/edgar-api.ts` (`fetchRawStockData`) — active SEC/Yahoo hybrid
 → `2.data/*.ts` (5 page converters, each owns a slice of `StockData`)
 → `3.tools/*` (`FundamentalsTools`, `MarketTools`) and `4.screening/screening.ts`
 → `5.utils/utils.ts` (formatters, CAGR, `isMissing`, `closestPrice`)
 → `7.mock/mock-data.ts` (fallback only on error)
 
 ## Key dependencies
-- `yahoo-finance2` — Yahoo Finance data fetching
+- `yahoo-finance2` — market prices, chart/news metadata, and fallback fundamentals
+- SEC EDGAR `data.sec.gov` — free audited annual XBRL fundamentals
 - `recharts` — charting
 - `lucide-react` — icons
 - `clsx` + `tailwind-merge` — className utilities (`cn()` helper in utils)
 - `tsx` — test runner
 
-## Test command
-`npm run test:data` — runs `scripts/test-calculators.ts` (offline, Yahoo-shaped fixtures, no network)
+## Test commands
+- `npm run test:data` — runs `scripts/test-calculators.ts` (offline, Yahoo-shaped fixtures, no network)
+- `npm run test:edgar` — runs `scripts/test-edgar.ts` (live five-stock SEC/Yahoo mapping verification)
+- `npm exec tsc -- --noEmit` — strict project compilation check
 
 ## Conventions
 - `isMissing()` treats null/undefined/NaN as "no value" (JSON.stringify converts NaN→null)
@@ -52,5 +56,56 @@ API route (`app/api/stock/[symbol]/route.ts`)
 - Yahoo reports capex/dividends/buybacks as negatives; tools convert to positive
 - `FundamentalsTools.annualPeriods()` is memoized per request via WeakMap
 
+## Live provider architecture
+- The active provider entry is `lib/1.api/edgar-api.ts` via `lib/0.entry/get-stock-data.ts`; do not re-enable FMP as the active provider for normal stock requests.
+- `edgar-api.ts` is the only provider file that combines Yahoo and SEC data. Yahoo supplies quotes, 52-week fields, chart history, news, and market metadata. EDGAR supplies primary audited annual fundamentals.
+- SEC calls must remain server-side. EDGAR `data.sec.gov` does not support browser CORS.
+- SEC requests must use an identifying `User-Agent`, configured as `SEC_USER_AGENT`; the placeholder `dev@example.com` is development-only and must be replaced before deployment.
+- SEC `company_tickers.json` resolves ticker to CIK. Cache ticker resolution and `companyfacts` within the process and pace live probes; 429 responses require retry/backoff and no concurrent burst testing.
+- EDGAR facts are XBRL concepts from US-GAAP. They are not automatically interchangeable between companies or taxonomies.
+- EDGAR annual statements are built from `10-K`/`10-K/A` entries only. Fiscal period ends come from each fact's `end` date, not an assumed December 31 year-end.
+- Use a concept-priority/fallback strategy rather than a one-tag-only mapping. Prefer broad/standard concepts and verify exact live tags before expanding fallbacks.
+- For revenue, prefer established annual concepts in priority order: `Revenues`, Microsoft `RevenueFromContractWithCustomerExcludingAssessedTax`, customer-revenue variants, sales-net, rental revenue, then generic `Revenue`/`RevenueNet`.
+- Gross profit: prefer reported `GrossProfit`. Only synthesize `revenue - cost` when both values are nonnegative and the synthesized value remains nonnegative. Never synthesize a negative gross profit.
+- EPS: prefer `EarningsPerShareDiluted`; USD/share variants include `USD/shares` and `USD-per-shares`. Fall back to net income divided by diluted weighted-average shares when that concept exists.
+- FCF is derived only from `NetCashProvidedByUsedInOperatingActivities - abs(capitalExpenditure)`.
+- Annual EDGAR and Yahoo rows are merged field-by-field, preserving EDGAR values and using Yahoo values only for fields missing for that fiscal year.
+- Yahoo annual rows should not be discarded when EDGAR lacks a company-specific field. Merge, never replace the whole statement section unless EDGAR is unavailable.
+- Keep `RawYahooData` unchanged for downstream converters. The provider adapter owns all provider-specific mapping and merging.
+- CIK and company-facts mappings can vary by issuer. REIT/real-estate capex may require tags such as real-estate acquisition, development, or property/acquisition concepts; do not report FCF where capex is genuinely unavailable.
+- The current/incomplete calendar year remains excluded downstream by `FundamentalsTools`; 2026 is incomplete when the app is run in 2026.
+
+## Provider verification findings
+- Live EDGAR verification completed for dividend-paying stocks AAPL, MSFT, JNJ, KO, and O.
+- AAPL, MSFT, JNJ, KO, and O returned 10 annual EDGAR statement-year sets in the initial provider test.
+- Live mapping verification showed 10 EPS values for AAPL, MSFT, JNJ, KO, and O.
+- AAPL, MSFT, JNJ, KO, and O required live cross-checking because XBRL tags and fiscal-year entries differ.
+- Microsoft uses `Revenues`/contract-revenue concepts and has exact fiscal June 30 values.
+- KO currently has complete 10-year revenue, gross-profit, EPS, and FCF mappings in live verification.
+- FCF for AAPL/MSFT/KO was fully available in the live checks; JNJ had 9 of 10 and O required Yahoo or explicit unavailable-data handling for missing capex.
+- SEC `429` is possible and must never be interpreted as missing financial data.
+- Live provider tests use real network data, so they are developmental verification tools, not deterministic unit tests.
+
+## Portfolio import conventions
+- Import Portfolio is implemented as a client-only feature; it has no server/database layer and persists one normalized portfolio in `localStorage` under `halal-analyzer:portfolio`.
+- The active importer is `lib/portfolio/schwab-import.ts`. It supports the full Schwab positions CSV export format with a leading title line, a quoted header row, and quoted data rows.
+- Schwab header detection is flexible: the required header is `Symbol`, plus a quantity column normalized to `qty quantity`, `qty`, or `quantity`. The parser also maps `Description`, `Price`, `Mkt Val (Market Value)`, and `Cost Basis`.
+- Schwab money values are normalized from strings such as `$1,495.16`, `-$9.80`, and `-$151.10`; N/A and dash values become unavailable instead of zero.
+- The verified 2026-11-15 Schwab export parsed 50 equity holdings. The account name came from the title line as `Investment ...512`.
+- Non-holding rows, rows with no symbol, and rows with no positive quantity are excluded.
+- The portfolio state provider lives in `components/layout/PortfolioImportContext.tsx`. Portfolio pages read this normalized `PortfolioHolding[]` shape; they must not parse Schwab CSV themselves.
+
+## Diversification conventions
+- Portfolio pages read imported holdings from `PortfolioImportContext`; they must not parse brokerage CSV files themselves.
+- Diversification analyses imported ticker symbols through the existing `/api/stock/[symbol]` route and does not call Yahoo or SEC directly from the browser.
+- Holdings are merged by symbol across accounts, and allocation uses shares × current price, falling back to the imported market value while live data is loading or unavailable.
+- Portfolio stock requests are throttled with bounded concurrency and a short delay rather than sent as one unbounded `Promise.all` burst.
+- Sector, industry, market-cap, and country rows are computed from `StockData` metadata. Unknown values remain explicitly unknown rather than inferred.
+- The holdings table scrolls inside a bounded height and the page itself scrolls vertically so the full portfolio remains accessible.
+
 ## Living document rule
-- Every time you learn something new about this project (a new convention, dependency, file responsibility, quirk, or pattern), add it to this `.clinerules` file so future sessions don't re-learn it.
+- Every time you learn something new about this project (a new convention, dependency, file responsibility, API response shape, market-data quirk, or provider fallback), add it to this `.clinerules` file so future sessions don't re-learn it.
+
+- JNJ's `SalesRevenueGoodsNet`, contract-revenue, gross-profit, and capex facts can contain different fiscal-period restatements. Do not assume 2015 or 2016 is complete.
+- JNJ live checks may show missing 2015 revenue/gross-profit/FCF and missing 2016 revenue/gross-profit. These gaps must remain missing or be filled only by verified Yahoo fields, never guessed.
+- JNJ FCF is calculated from operating cash flow and `PaymentsToAcquirePropertyPlantAndEquipment` where both concepts exist.

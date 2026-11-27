@@ -7,21 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## - 2026-11-26
+
 ### Added
 
 - Next.js 14 (App Router) + TypeScript + Tailwind CSS + Recharts port of the
   original Python/Dash MVP — Shariah-compliance + dividend-health screening
   dashboard (see [`ARCHITECTURE.md`](./ARCHITECTURE.md)).
 - Stock analysis tabs under `/stock/*`: Overview, Dividend Growth, Profitability,
-  Sensitivity, Financial Statements.
-- Portfolio pages under `/portfolio/*`: Import, Income, Diversification,
-  Purification (planned/shipped stubs per `ROADMAP.md`).
-- `yahoo-finance2` data fetching with a consistent sample-data fallback
-  (yellow "Showing sample data" banner) so failures are never mistaken for live data.
-- Offline, Yahoo-shaped fixtures test suite (`scripts/test-calculators.ts`,
-  `npm run test:data`, 52 checks) covering shallow history, quarterly fill-in,
-  current-year exclusion, Sept-30 fiscal-year price matching, and
-  `StockData` field completeness.
+  Sensitivity, and Financial Statements.
+- **Portfolio Tools:** Full `/portfolio/*` suite including Diversification,
+  Purification, Income tracking, 10 Best Buys, and Portfolio Import.
+- **Mobile UI:** Dedicated phone view mode for smaller viewports.
+- **SEC EDGAR Integration:** Implemented a new financial data pipeline using the
+  SEC EDGAR API (free forever, commercially friendly, and requires no data
+  license), alongside `yahoo-finance2` fallback handling.
+- **Branding:** Integrated official app name and logo assets across the UI.
+- Offline fixtures test suite (`scripts/test-calculators.ts`, `npm run test:data`,
+  52 checks) plus unit test coverage for multi-stock queries and calculations.
 - Modular `lib/` layer by call-stack order: entry → API → data converters → tools
   → screening → utils → types → mock fallback.
 - `isMissing()` null/undefined/NaN handling, CAGR helpers, and memoized
@@ -29,11 +32,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **10-Year Historical Data:** Resolved an issue where 10-year stock charts and
+  metrics failed to render for most tickers due to missing data gaps.
 - Current (incomplete) calendar year excluded from annual fundamentals/dividend charts.
 - PE ratios now use each period's actual fiscal-year-end date instead of assuming December 31.
 - "5yr"/"10yr" now consistently mean "N data points" (was 6 vs 10).
 
-## [0.1.0] - 2026-11-12
+## - 2026-11-12
 
 ### Added
 
@@ -43,3 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `scripts/`, config files, and docs (`ARCHITECTURE.md`, `README.md`, `ROADMAP.md`).
 - `.gitignore` excludes `node_modules`, `.next`, `out`, `build`, `.env*`, `*.log`,
   and `.DS_Store`.
+
+[unreleased]: https://github.com
+: https://github.com
+: https://github.com

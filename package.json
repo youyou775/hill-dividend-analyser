@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test:data": "tsx scripts/test-calculators.ts"
+    "test:data": "tsx scripts/test-calculators.ts",
+    "test:edgar": "tsx scripts/test-edgar.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

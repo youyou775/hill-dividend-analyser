@@ -13,8 +13,9 @@ app/api/stock/[symbol]/route.ts
         ▼
 lib/get-stock-data.ts ── getStockData(symbol) => { data: StockData, isSample }
         │
-        ├─ 1. lib/1.api/yahoo-api.ts ── fetchRawStockData(symbol) => RawYahooData
-        │        ONLY file that calls Yahoo. Returns Yahoo's responses untouched.
+        ├─ 1. lib/1.api/edgar-api.ts ── fetchRawStockData(symbol) => RawYahooData
+        │        Calls Yahoo for market fields and SEC EDGAR for annual fundamentals,
+        │        then converts and merges both sources into the existing raw shape.
         │
         ├─ 2. lib/2.data/*.ts ── one file per components/stock/*/ page
         │        each converts the values ITS page needs out of RawYahooData
@@ -36,9 +37,7 @@ lib/get-stock-data.ts ── getStockData(symbol) => { data: StockData, isSample
 
 **Three rules keep this easy to edit:**
 
-1. **Only `lib/1.api/yahoo-api.ts` makes Yahoo calls, and it does no conversion.**
-   No renaming, merging, filtering or math. If a number is missing or wrong
-   *because of what Yahoo sent*, look at its `[yahoo-api] raw sample` logs.
+1. **Provider adapters own provider calls and raw-shape conversion.** `edgar-api.ts` combines Yahoo market data and SEC XBRL annual fundamentals; `yahoo-api.ts` remains an unchanged Yahoo-only reference implementation. Provider adapters do not implement page math.
 2. **Each page file converts its own values.** To change how the Dividend tab
    gets a number, you open `lib/2.data/dividend.ts` and nothing else. The five
    files own disjoint slices of `StockData`, so spreading them together can't
@@ -53,9 +52,8 @@ lib/get-stock-data.ts ── getStockData(symbol) => { data: StockData, isSample
 **What this costs, honestly:** because each page file converts its own
 values, a few of them read Yahoo-shaped paths directly (e.g.
 `raw.summary.summaryDetail.payoutRatio`). **Switching providers later means
-rewriting `lib/1.api/yahoo-api.ts` and `lib/3.tools/`, then updating those raw-field
-reads at the top of each `lib/2.data/*.ts` file** — five small files, all in
-one place, but not "change one import." The page folders in `components/stock/` never
+rewriting `lib/1.api/edgar-api.ts` or switching its import in `lib/0.entry/get-stock-data.ts`, then updating those raw-field
+reads at the top of each `lib/2.data/*.ts` file only if the `RawYahooData` contract changes. The page folders in `components/stock/` never
 change; they only ever see `StockData`.
 
 ### Yahoo quirks, and where each is handled
@@ -103,7 +101,7 @@ app/stock/sensitivity/page.tsx
 app/stock/financials/page.tsx
 app/portfolio/*/page.tsx  Stub pages using <ComingSoon/> — see below.
 app/screener/page.tsx
-app/api/stock/[symbol]/route.ts   The only server-side code. Calls lib/get-stock-data.ts.
+app/api/stock/[symbol]/route.ts   The only server-side code. Calls lib/0.entry/get-stock-data.ts.
 ```
 
 Why routes instead of client-side tab state (which is how this started):
@@ -179,3 +177,20 @@ built in can't reach Yahoo, so `lib/1.api/yahoo-api.ts` is verified only by
 type-checking and by your own runs. When something looks wrong with live
 data, the `[yahoo-api] raw sample` and `[fundamentals-tools]` console logs say
 what Yahoo returned and what the tools did with it.
+
+**Provider testing:** `npm run test:data` verifies deterministic downstream math. `npm run test:edgar` verifies live EDGAR/Yahoo mappings for AAPL, MSFT, JNJ, KO, and O. Live provider tests require network access and may encounter SEC 429 throttling.
+
+## Provider update: EDGAR-first hybrid
+
+The active stock provider is `lib/1.api/edgar-api.ts`, called by `lib/0.entry/get-stock-data.ts`. It combines SEC EDGAR and Yahoo:
+
+- EDGAR supplies annual audited XBRL fundamentals, primarily 10-K facts.
+- Yahoo supplies quote metadata, live/near-current price, news, chart history, and fallback annual fields.
+- Provider-specific data is converted into the existing `RawYahooData` shape.
+- The five `lib/2.data/*.ts` converters and all UI components remain provider-neutral.
+- EDGAR and Yahoo annual statement rows are merged field-by-field by fiscal-year end.
+- SEC requests are server-side only and require `SEC_USER_AGENT`.
+- SEC 429 responses are retried with backoff and cached in process memory.
+- Yahoo-shaped downstream tools and fixtures remain valid for tests and fallback providers.
+
+Live provider testing is documented in `docs/EDGAR_TEST_RESULTS.md` and runnable with `npm run test:edgar`.

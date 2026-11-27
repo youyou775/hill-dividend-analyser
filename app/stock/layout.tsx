@@ -1,5 +1,7 @@
 'use client';
 
+import { Suspense } from 'react';
+
 import Header from '@/components/layout/Header';
 import { LoadingState, ErrorState, SampleBanner } from '@/components/layout/StatusViews';
 import { StockDataProvider, useStockData } from '@/components/layout/StockDataContext';
@@ -8,7 +10,7 @@ function StockShell({ children }: { children: React.ReactNode }) {
   const { symbol, data, isSample, loading, error, loadStock } = useStockData();
 
   return (
-    <div className="flex h-full flex-col gap-2 overflow-hidden p-2 md:gap-3 md:p-3">
+    <div className="flex h-full flex-col gap-2 overflow-hidden px-2 pb-2 pt-2 md:gap-3 md:p-3">
       <Header symbol={symbol} onSearch={loadStock} />
       {isSample && !loading && <SampleBanner />}
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -32,8 +34,10 @@ function StockShell({ children }: { children: React.ReactNode }) {
  */
 export default function StockLayout({ children }: { children: React.ReactNode }) {
   return (
-    <StockDataProvider>
-      <StockShell>{children}</StockShell>
-    </StockDataProvider>
+    <Suspense fallback={null}>
+      <StockDataProvider>
+        <StockShell>{children}</StockShell>
+      </StockDataProvider>
+    </Suspense>
   );
 }
