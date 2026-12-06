@@ -11,14 +11,17 @@ export default function MetricGrid({ data }: { data: StockData }) {
 
   return (
     <div className="grid h-full grid-cols-2 gap-2">
-      {items.map((item) => (
-        <Card key={item.label} className="!p-2.5">
-          <p className="text-[12px] text-neutral-500">{item.label}</p>
-          <p className="text-[20px] font-bold leading-tight">{item.value}</p>
+      {items.map((item, index) => (
+        <Card key={item.label} className="!p-3 transition-transform duration-200 hover:-translate-y-0.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-neutral-400">{item.label}</p>
+            <span className={`h-1.5 w-1.5 rounded-full ${index === 0 ? 'bg-emerald-500' : 'bg-[#d7ddd8]'}`} />
+          </div>
+          <p className="mt-2 text-[21px] font-bold leading-none tracking-[-0.04em] text-neutral-900 dark:text-neutral-100">{item.value}</p>
           {item.hint && (
-            <div className="mt-0.5 flex items-center gap-1">
+            <div className="mt-2 flex items-center gap-1">
               <Delta value={item.delta} />
-              <span className="text-[11px] text-neutral-400">{item.hint}</span>
+              <span className="text-[10px] text-neutral-400">{item.hint}</span>
             </div>
           )}
         </Card>

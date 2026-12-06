@@ -25,15 +25,15 @@ export default function PriceChart({ data }: { data: StockData }) {
 
   return (
     <Card title="Price chart" bodyClassName="flex flex-col">
-      <div className="mb-1 flex shrink-0 justify-end gap-1">
+      <div className="mb-2 flex shrink-0 justify-end gap-1 rounded-lg bg-[#f4f6f4] p-1 dark:bg-neutral-900/50">
         {RANGES.map((r) => (
           <button
             key={r}
             onClick={() => setRange(r)}
-            className={`rounded px-2 py-0.5 text-[12px] ${
+            className={`rounded-md px-2.5 py-1 text-[11px] font-medium transition ${
               range === r
-                ? 'bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900'
-                : 'text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-700'
+                ? 'bg-white text-emerald-800 shadow-sm dark:bg-neutral-700 dark:text-emerald-300'
+                : 'text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200'
             }`}
           >
             {r}
@@ -43,10 +43,10 @@ export default function PriceChart({ data }: { data: StockData }) {
       <div className="min-h-0 flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={filtered} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
-            <XAxis dataKey="date" tick={{ fontSize: 11 }} minTickGap={40} />
-            <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11 }} />
-            <Tooltip contentStyle={{ fontSize: 13 }} formatter={(v: number) => [`$${v.toFixed(2)}`, 'Price']} />
-            <Line type="monotone" dataKey="close" stroke="#333333" dot={false} strokeWidth={1.5} />
+            <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#8a918c' }} axisLine={false} tickLine={false} minTickGap={40} />
+            <YAxis domain={['auto', 'auto']} tick={{ fontSize: 10, fill: '#8a918c' }} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid #e2e6e2', boxShadow: '0 8px 24px rgba(18,35,28,.10)', fontSize: 12 }} formatter={(v: number) => [`$${v.toFixed(2)}`, 'Price']} />
+            <Line type="monotone" dataKey="close" stroke="#087f5b" dot={false} activeDot={{ r: 4, fill: '#087f5b', strokeWidth: 3, stroke: '#dff1e8' }} strokeWidth={2} />
           </LineChart>
         </ResponsiveContainer>
       </div>

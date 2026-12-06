@@ -69,16 +69,16 @@ export default function Sidebar() {
         type="button"
         aria-label="Open navigation"
         onClick={() => setOpen(true)}
-        className="fixed left-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-200 bg-white shadow-card md:hidden dark:border-neutral-700 dark:bg-neutral-800"
+        className="fixed left-3 top-3 z-40 flex h-10 w-10 items-center justify-center rounded-xl border border-[#dde4df] bg-white/95 text-neutral-700 shadow-[0_8px_24px_rgba(18,35,28,0.12)] backdrop-blur md:hidden dark:border-neutral-700 dark:bg-neutral-800/95 dark:text-neutral-100"
       >
         <Menu size={18} />
       </button>
 
       {open && (
-        <button type="button" aria-label="Close navigation" onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-black/30 md:hidden" />
+        <button type="button" aria-label="Close navigation" onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-[#152018]/35 backdrop-blur-[2px] md:hidden" />
       )}
 
-      <aside className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-56 shrink-0 flex-col gap-4 border-r border-[#e8e8e8] bg-white p-3 shadow-xl transition-transform duration-200 md:relative md:z-auto md:h-full md:translate-x-0 md:shadow-none dark:border-neutral-700 dark:bg-neutral-800 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-60 shrink-0 flex-col gap-5 border-r border-[#e1e6e2] bg-[#fbfcfb]/95 p-3 shadow-xl backdrop-blur-xl transition-transform duration-200 md:relative md:z-auto md:h-full md:translate-x-0 md:shadow-none dark:border-neutral-700/80 dark:bg-[#1c1f1d]/95 ${open ? 'translate-x-0' : '-translate-x-full'}`}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 px-1 text-[16px] font-bold">
             <svg xmlns="http://www.w3.org/2000/svg" width="44" height="49" viewBox="0 0 44 49" fill="none">
@@ -116,11 +116,12 @@ export default function Sidebar() {
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`rounded-lg px-2 py-1.5 text-[14px] font-medium transition-colors ${active
-                        ? 'bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900'
-                        : 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-700'
+                      className={`group flex items-center rounded-xl px-3 py-2 text-[13px] font-medium transition-all ${active
+                        ? 'bg-emerald-700 text-white shadow-[0_6px_16px_rgba(4,120,87,0.16)] dark:bg-emerald-500 dark:text-neutral-950'
+                        : 'text-neutral-600 hover:bg-[#edf1ee] hover:text-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-700/70 dark:hover:text-white'
                         }`}
                     >
+                      <span className="mr-2 h-1.5 w-1.5 rounded-full bg-transparent group-[.bg-emerald-700]:bg-white" />
                       {item.label}
                     </Link>
                   );

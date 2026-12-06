@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer } from 'recharts';
 import { usePortfolioImport } from '@/components/layout/PortfolioImportContext';
 import { Card, StatusBadge } from '@/components/shared/ui';
 import type { StockData } from '@/lib/6.types/types';
@@ -139,8 +140,8 @@ export default function DiversificationPage() {
   return (
     <div className="h-full min-w-0 overflow-hidden px-2 pb-2 pt-14 md:p-4">
       <div className="flex h-full min-h-0 flex-col gap-4">
-        <div className="min-h-full min-w-0 overflow-y-auto px-2 pb-4 pt-14 md:h-full md:overflow-hidden md:p-4">
-          <div className="flex min-h-0 flex-col gap-4 md:h-full">
+        <div className="h-full min-w-0 overflow-y-auto px-2 pb-4 pt-14 md:overflow-hidden md:p-4">
+          <div className="flex min-h-0 flex-col gap-4 h-full">
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
               <div>
                 <h1 className="text-[20px] font-bold">Portfolio Diversification</h1>
@@ -156,22 +157,22 @@ export default function DiversificationPage() {
               <Card title="Concentration"><StatusBadge status={largestHoldingPercent > 25 ? 'noncompliant' : largestHoldingPercent > 15 ? 'mixed' : 'compliant'} label={largestHoldingPercent > 25 ? 'High' : largestHoldingPercent > 15 ? 'Moderate' : 'Low'} /></Card>
             </div>
 
-            <div className="grid min-h-0 shrink-0 gap-4 xl:grid-cols-2">
-              <Card title="Sector Allocation" bodyClassName="max-h-40 overflow-y-auto">
-                <AllocationRows rows={allocation.sectors} />
+            <div className="grid min-h-0 shrink-0 gap-4 lg:h-[360px] lg:grid-cols-4">
+              <Card title="Sector Allocation" bodyClassName="min-h-0 overflow-auto">
+                <SectorDonut rows={allocation.sectors} />
               </Card>
-              <Card title="Industry Allocation" bodyClassName="max-h-40 overflow-y-auto">
-                <AllocationRows rows={allocation.industries} />
+              <Card title="Industry Allocation" bodyClassName="min-h-0 overflow-auto">
+                <RankedAllocation rows={allocation.industries} />
               </Card>
-              <Card title="Market-Cap Tier" bodyClassName="max-h-40 overflow-y-auto">
-                <AllocationRows rows={allocation.caps} />
+              <Card title="Market-Cap Tier" bodyClassName="min-h-0 overflow-auto">
+                <MarketCapDiagram rows={allocation.caps} />
               </Card>
-              <Card title="Geographic Exposure" bodyClassName="max-h-40 overflow-y-auto">
-                <AllocationRows rows={allocation.countries} />
+              <Card title="Geographic Exposure" bodyClassName="min-h-0 overflow-auto">
+                <GeographicDiagram rows={allocation.countries} />
               </Card>
             </div>
 
-            <Card title="Holdings" className="min-h-0 flex-1" bodyClassName="overflow-auto">
+            <Card title="Holdings" className="min-h-[220px] flex-1" bodyClassName="overflow-auto">
               <div className="h-full overflow-auto rounded-lg border border-neutral-200 dark:border-neutral-700">
                 <table className="w-full min-w-[760px] text-left text-[13px]">
                   <thead className="sticky top-0 z-10 bg-neutral-50 dark:bg-neutral-900">
@@ -234,4 +235,88 @@ function formatMarketCap(value: number): string {
   if (value >= 1_000_000_000) return `$${(value / 1_000_000_000).toFixed(2)}B`;
   if (value >= 1_000_000) return `$${(value / 1_000_000).toFixed(2)}M`;
   return `$${value.toFixed(2)}K`;
+}
+
+function SectorDonut({ rows }: { rows: { name: string; value: number; percent: number }[] }) {
+  if (!rows.length) return <p className="text-[13px] text-neutral-500">No allocation data yet.</p>;
+  const colors = ['#087f5b', '#3aa681', '#75bea5', '#a3cfc1', '#c9ddd4', '#8d9b96'];
+  const visible = rows.slice(0, 5);
+  const rest = rows.slice(5).reduce((sum, row) => sum + row.percent, 0);
+  const chartRows = rest > 0 ? [...visible, { name: 'Other', value: 0, percent: rest }] : visible;
+
+  return (
+    <div className="grid h-full min-h-36 grid-cols-[minmax(0,1fr)_150px] items-center gap-2">
+      <div className="relative h-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie data={chartRows} dataKey="percent" nameKey="name" cx="50%" cy="50%" innerRadius={43} outerRadius={67} paddingAngle={2} stroke="none">
+              {chartRows.map((row, index) => <Cell key={row.name} fill={colors[index % colors.length]} />)}
+            </Pie>
+            <Tooltip formatter={(value: number) => [`${value.toFixed(1)}%`, 'Allocation']} contentStyle={{ borderRadius: 10, border: '1px solid #e2e6e2', fontSize: 12 }} />
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-center"><div><p className="text-[17px] font-bold">{rows.length}</p><p className="text-[10px] text-neutral-500">sectors</p></div></div>
+      </div>
+      <div className="space-y-1.5 overflow-hidden">
+        {chartRows.slice(0, 6).map((row, index) => (
+          <div key={row.name} className="flex items-center gap-2 text-[12px]">
+            <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: colors[index % colors.length] }} />
+            <span className="truncate text-neutral-600 dark:text-neutral-300">{row.name}</span>
+            <span className="ml-auto font-semibold">{row.percent.toFixed(1)}%</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RankedAllocation({ rows }: { rows: { name: string; value: number; percent: number }[] }) {
+  if (!rows.length) return <p className="text-[13px] text-neutral-500">No allocation data yet.</p>;
+  const max = rows[0]?.percent ?? 1;
+  return (
+    <div className="space-y-2.5">
+      {rows.slice(0, 7).map((row, index) => (
+        <div key={row.name} className="grid grid-cols-[22px_minmax(0,1fr)_44px] items-center gap-2 text-[12px]">
+          <span className="flex h-5 w-5 items-center justify-center rounded-md bg-neutral-100 font-semibold text-neutral-500 dark:bg-neutral-700">{index + 1}</span>
+          <div className="min-w-0"><p className="mb-1 truncate font-medium">{row.name}</p><div className="h-2 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-700"><div className="h-full rounded-full bg-[#087f5b]" style={{ width: `${Math.max(3, row.percent / max * 100)}%` }} /></div></div>
+          <span className="text-right font-semibold">{row.percent.toFixed(1)}%</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function MarketCapDiagram({ rows }: { rows: { name: string; value: number; percent: number }[] }) {
+  if (!rows.length) return <p className="text-[13px] text-neutral-500">No allocation data yet.</p>;
+  const order = ['Mega', 'Large', 'Mid', 'Small', 'Unknown'];
+  const sizes: Record<string, number> = { Mega: 72, Large: 62, Mid: 52, Small: 42, Unknown: 38 };
+  const ordered = [...rows].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name));
+  return (
+    <div className="flex min-h-36 flex-wrap items-end justify-center gap-3 pb-1">
+      {ordered.map((row) => (
+        <div key={row.name} className="flex flex-col items-center gap-1.5">
+          <div className="relative flex items-center justify-center rounded-full border border-[#abd0c1] bg-[#eaf5f1] text-[#087f5b] shadow-[0_6px_16px_rgba(8,127,91,.08)] dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" style={{ width: sizes[row.name] ?? 44, height: sizes[row.name] ?? 44 }}>
+            <span className="text-[13px] font-bold">{row.percent.toFixed(0)}%</span>
+          </div>
+          <span className="text-[11px] font-medium text-neutral-500">{row.name}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function GeographicDiagram({ rows }: { rows: { name: string; value: number; percent: number }[] }) {
+  if (!rows.length) return <p className="text-[13px] text-neutral-500">No allocation data yet.</p>;
+  const max = rows[0]?.percent ?? 1;
+  return (
+    <div className="grid min-h-36 content-start grid-cols-2 gap-2 sm:grid-cols-3">
+      {rows.slice(0, 9).map((row) => (
+        <div key={row.name} className="relative min-h-16 overflow-hidden rounded-xl border border-neutral-200 bg-gradient-to-br from-white to-[#edf5f1] p-2 dark:border-neutral-700 dark:from-neutral-800 dark:to-neutral-800">
+          <span className="absolute -bottom-3 -right-2 rounded-full bg-[#087f5b]/10" style={{ width: `${Math.max(32, row.percent / max * 72)}px`, height: `${Math.max(32, row.percent / max * 72)}px` }} />
+          <p className="relative truncate text-[11px] font-medium text-neutral-500">{row.name}</p>
+          <p className="relative mt-1 text-[18px] font-bold tracking-tight">{row.percent.toFixed(1)}%</p>
+        </div>
+      ))}
+    </div>
+  );
 }

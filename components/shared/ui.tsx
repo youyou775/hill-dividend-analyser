@@ -18,10 +18,10 @@ export function Card({
 }) {
   return (
     <div
-      className={`flex h-full flex-col rounded-xl border border-[#e8e8e8] bg-white p-3 shadow-card dark:border-neutral-700 dark:bg-neutral-800 ${className ?? ''}`}
+      className={`flex h-full flex-col rounded-[18px] border border-[#e2e6e2] bg-white/95 p-3 shadow-[0_1px_2px_rgba(18,35,28,0.02),0_8px_24px_rgba(18,35,28,0.055)] dark:border-neutral-700/80 dark:bg-neutral-800/95 ${className ?? ''}`}
     >
       {title && (
-        <h2 className="mb-2 shrink-0 border-b border-[#e8e8e8] pb-2 text-[15px] font-semibold dark:border-neutral-700">
+        <h2 className="mb-2 shrink-0 text-[15px] font-semibold tracking-[-0.01em] text-neutral-800 dark:text-neutral-100">
           {title}
         </h2>
       )}
@@ -33,46 +33,37 @@ export function Card({
 type Status = 'compliant' | 'noncompliant' | 'healthy' | 'mixed' | 'poor' | 'buy' | 'hold' | 'sell';
 
 const STATUS_STYLES: Record<Status, string> = {
-  compliant: 'bg-[#d4f4dd] text-[#2e7d32] dark:bg-green-900/40 dark:text-green-300',
-  healthy: 'bg-[#d4f4dd] text-[#2e7d32] dark:bg-green-900/40 dark:text-green-300',
-  buy: 'bg-[#d4f4dd] text-[#2e7d32] dark:bg-green-900/40 dark:text-green-300',
-  noncompliant: 'bg-[#ffcccc] text-[#c62828] dark:bg-red-900/40 dark:text-red-300',
-  poor: 'bg-[#ffcccc] text-[#c62828] dark:bg-red-900/40 dark:text-red-300',
-  sell: 'bg-[#ffcccc] text-[#c62828] dark:bg-red-900/40 dark:text-red-300',
-  mixed: 'bg-[#fff9c4] text-[#f57f17] dark:bg-yellow-900/30 dark:text-yellow-300',
-  hold: 'bg-[#fff9c4] text-[#f57f17] dark:bg-yellow-900/30 dark:text-yellow-300',
+  compliant: 'border border-emerald-200/70 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300',
+  healthy: 'border border-emerald-200/70 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300',
+  buy: 'border border-emerald-200/70 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300',
+  noncompliant: 'border border-red-200/70 bg-red-50 text-red-700 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300',
+  poor: 'border border-red-200/70 bg-red-50 text-red-700 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300',
+  sell: 'border border-red-200/70 bg-red-50 text-red-700 dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-300',
+  mixed: 'border border-amber-200/70 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300',
+  hold: 'border border-amber-200/70 bg-amber-50 text-amber-700 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-300',
 };
 
 export function StatusBadge({ status, label }: { status: Status; label: string }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-semibold whitespace-nowrap ${STATUS_STYLES[status]}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold whitespace-nowrap ${STATUS_STYLES[status]}`}
     >
       {label}
     </span>
   );
 }
 
-/**
- * The label/value/vs-benchmark row pattern used throughout (Halal card,
- * Dividend card, Profitability and Sensitivity tabs). Pass `hint` + `ok`
- * together to show a colored comparison against a good-value benchmark;
- * omit both for a plain, uncolored row.
- */
 export function ScoredRow({ label, value, hint, ok }: { label: string; value: string; hint?: string; ok?: boolean }) {
-  // formatPercent/formatMultiple/formatNumber all render NaN (insufficient
-  // history for this window) as "—" — catch that here so an unavailable
-  // value never shows as a misleading red "fail".
   const unavailable = value === '—';
   return (
-    <div className="flex items-center justify-between gap-2 border-t border-[#f0f0f0] py-1 first:border-0 first:pt-0 dark:border-neutral-800">
-      <span className="text-neutral-500">{label}</span>
-      <span className="font-medium">{value}</span>
+    <div className="flex items-center justify-between gap-2 border-t border-[#edf0ed] py-1.5 first:border-0 first:pt-0 dark:border-neutral-800">
+      <span className="text-neutral-500 dark:text-neutral-400">{label}</span>
+      <span className="font-semibold tracking-[-0.01em]">{value}</span>
       {unavailable ? (
         <span className="shrink-0 text-[12px] text-neutral-400">N/A</span>
       ) : (
         hint !== undefined &&
-        ok !== undefined && <span className={`shrink-0 text-[12px] font-medium ${ok ? 'text-positive' : 'text-negative'}`}>{hint}</span>
+        ok !== undefined && <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold ${ok ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-300'}`}>{hint}</span>
       )}
     </div>
   );
@@ -84,7 +75,7 @@ export function Delta({ value, suffix = '%' }: { value: number | null | undefine
   }
   const positive = value >= 0;
   return (
-    <span className={`inline-flex items-center gap-0.5 text-[12px] font-medium ${positive ? 'text-positive' : 'text-negative'}`}>
+    <span className={`inline-flex items-center gap-0.5 text-[12px] font-semibold ${positive ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'}`}>
       {positive ? <ArrowUp size={10} /> : <ArrowDown size={10} />}
       {Math.abs(value).toFixed(1)}
       {suffix}

@@ -2,6 +2,16 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --canvas: #f2f4f1;
+  --surface: #ffffff;
+  --ink: #19201d;
+  --muted: #6d756f;
+  --line: #e2e6e2;
+  --accent: #087f5b;
+  --accent-soft: #e8f4ef;
+}
+
 html,
 body {
   height: 100%;
@@ -10,8 +20,23 @@ body {
 }
 
 body {
-  @apply bg-[#f5f5f5] text-neutral-800 dark:bg-neutral-900 dark:text-neutral-100;
+  @apply text-neutral-800 dark:text-neutral-100;
+  background:
+    radial-gradient(circle at 100% 0%, rgba(8, 127, 91, 0.055), transparent 24rem),
+    var(--canvas);
   font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(52, 211, 153, 0.07), transparent 24rem),
+    #171918;
+}
+
+::selection {
+  background: #bfe2d3;
+  color: #123a2b;
 }
 
 ::-webkit-scrollbar {
@@ -20,12 +45,19 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 4px;
+  background: rgba(25, 32, 29, 0.16);
+  border-radius: 999px;
 }
 
 .dark ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media (max-width: 767px) {
@@ -47,16 +79,15 @@ body {
     min-height: 220px !important;
   }
 
-  /* Tables remain contained and horizontally scrollable inside cards. */
   div.overflow-auto,
   div.overflow-x-auto {
     -webkit-overflow-scrolling: touch;
   }
 
-  /* Import card should flow naturally on small screens. */
   div.h-full.max-w-5xl {
     height: auto !important;
   }
+
   div.h-full.max-w-5xl > div {
     max-height: none !important;
     overflow-y: visible !important;
